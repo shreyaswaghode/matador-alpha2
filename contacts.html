@@ -33,7 +33,7 @@
     <!-- Left side: contact list -->
     <section class="contacts-section" aria-labelledby="contacts-heading">
       <div class="contacts-header">
-        <button class="menu-button" type="button" aria-label="Open contacts menu">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Open contacts menu">
           <span></span>
           <span></span>
           <span></span>
@@ -41,18 +41,18 @@
         <h1 id="contacts-heading">Contacts</h1>
       </div>
 
-      <ul class="contact-list">
-        <li class="contact">
+      <ul class="contact-list" id="contactList">
+        <li class="contact" data-id="amjad">
           <img src="images/avatar.svg" alt="Profile picture for Dr. Maaz Amjad" class="avatar">
           <div class="contact-info">
-            <p class="contact-name">Dr. Maaz Amjad</p>
+            <button type="button" class="contact-name" data-id="amjad">Dr. Maaz Amjad</button>
             <a href="mailto:maaz.amjad@ttu.edu" class="contact-email">maaz.amjad@ttu.edu</a>
           </div>
         </li>
-        <li class="contact">
+        <li class="contact" data-id="woodard">
           <img src="images/avatar.svg" alt="Profile picture for Jessica Woodard" class="avatar">
           <div class="contact-info">
-            <p class="contact-name">Jessica Woodard</p>
+            <button type="button" class="contact-name" data-id="woodard">Jessica Woodard</button>
             <a href="mailto:Jessica.Woodard@ttu.edu" class="contact-email">Jessica.Woodard@ttu.edu</a>
           </div>
         </li>
@@ -61,8 +61,11 @@
 
     <!-- Right side: compose box -->
     <section class="compose-section" aria-labelledby="compose-heading">
-      <h2 id="compose-heading">Compose</h2>
-      <form class="compose-box" action="#">
+      <h2 id="compose-heading">Select a contact</h2>
+      <div id="chatMessages" class="chat-messages" aria-live="polite">
+        <p class="chat-empty">Click a name to see your conversation</p>
+      </div>
+      <form class="compose-box" id="composeForm">
         <label for="message" class="visually-hidden">Message</label>
         <textarea id="message" name="message" placeholder="Write your message..."></textarea>
         <button type="submit" class="send-button" aria-label="Send message">
@@ -73,6 +76,7 @@
           </svg>
         </button>
       </form>
+      <p id="sendStatus" class="send-status" role="status"></p>
     </section>
 
   </main>
@@ -81,6 +85,6 @@
   <footer>
         <p>© 2026 MATADOR</p>
     </footer>
-
+ <script src="js/contacts.js"></script>
 </body>
 </html>
