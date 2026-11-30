@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reminders | MATADOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="global.css">
+<link rel="stylesheet" href="reminders.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- NAVIGATION BAR -->
+<nav class="navbar" aria-label="Main navigation">
+
+  <h1 class="logo">
+    <a href="index.html">MATADOR</a>
+  </h1>
+
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="reminders.html" aria-current="page">Reminders</a></li>
+    <li><a href="planner.html">Planner</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="contacts.html">Contacts</a></li>
+  </ul>
+
+</nav>
+
+<main class="layout">
+  <section class="left">
+    <div class="calendar">
+      <div class="cal-top">
+        <h2 id="monthTitle">November 2026</h2>
+        <div class="cal-nav">
+          <span id="summary"></span>
+          <button type="button" id="prevMonth" aria-label="Previous month">‹</button>
+          <button type="button" id="todayBtn">Today</button>
+          <button type="button" id="nextMonth" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thur</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="remember">
+      <h2>Remember too...</h2>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <aside class="add-reminder">
+    <h2>Add a Reminder!</h2>
+    <form class="panel" id="reminderForm" novalidate>
+      <label class="field"><span>Title:</span><input type="text" id="rTitle" maxlength="60" placeholder="Give it a short name" autocomplete="off"></label>
+      <label class="field"><span>Reminder:</span><textarea id="rText" maxlength="500" placeholder="Write Your Reminder Here:"></textarea></label>
+      <label class="field"><span>On Day:</span><input type="date" id="rDate"></label>
+      <div class="time-row">
+        <label class="field"><span>From Time:</span><input type="time" id="rFrom"></label>
+        <label class="field"><span>To:</span><input type="time" id="rTo"></label>
+      </div>
+      <p class="form-msg" id="formMsg" role="status" hidden></p>
+      <button type="submit" class="set-btn">Set Reminder</button>
+    </form>
+  </aside>
+</main>
+
+<footer>
+  <p>© 2026 MATADOR</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "matador-reminders";
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+
+  function byId(id) { return document.getElementById(id); }
+  var grid = byId("grid"), monthTitle = byId("monthTitle"), summary = byId("summary"),
+    cards = byId("cards"), form = byId("reminderForm"), msg = byId("formMsg"),
+    fTitle = byId("rTitle"), fText = byId("rText"), fDate = byId("rDate"),
+    fFrom = byId("rFrom"), fTo = byId("rTo");
+
+  var reminders = load();
+  var view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  var selected = null;
+
+  /* ---------- storage ---------- */
+  function load() {
+    try {
+      var data = JSON.parse(localStorage.getItem(KEY));
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(reminders)); } catch (e) { /* storage unavailable */ }
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseISO(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtTime(t) {
+    if (!t) return "";
+    var p = t.split(":"), h = +p[0];
+    return ((h % 12) || 12) + ":" + p[1] + " " + (h < 12 ? "AM" : "PM");
+  }
+  function fmtRange(r) { return r.from ? fmtTime(r.from) + (r.to ? " – " + fmtTime(r.to) : "") : ""; }
+  function fmtDate(s) {
+    var d = parseISO(s);
+    return DAYS[d.getDay()] + ", " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getDate();
+  }
+  function sorted(list) {
+    return list.slice().sort(function (a, b) {
+      return (a.date + (a.from || "")).localeCompare(b.date + (b.from || ""));
+    });
+  }
+
+  /* ---------- calendar ---------- */
+  function renderCalendar() {
+    var y = view.getFullYear(), m = view.getMonth();
+    monthTitle.textContent = MONTHS[m] + " " + y;
+
+    var offset = (new Date(y, m, 1).getDay() + 6) % 7;        // week starts on Monday
+    var start = new Date(y, m, 1 - offset);
+    var todayKey = iso(new Date());
+    var byDate = {}, monthCount = 0;
+
+    reminders.forEach(function (r) {
+      (byDate[r.date] = byDate[r.date] || []).push(r);
+      var d = parseISO(r.date);
+      if (d.getFullYear() === y && d.getMonth() === m) monthCount++;
+    });
+
+    grid.textContent = "";
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var key = iso(d);
+      var cell = el("div", "cell");
+      cell.dataset.date = key;
+      if (d.getMonth() !== m) cell.classList.add("out");
+      if (key === todayKey) cell.classList.add("today");
+      if (key === selected) cell.classList.add("selected");
+
+      var num = el("button", "d", String(d.getDate()));
+      num.type = "button";
+      num.setAttribute("aria-label", "Add a reminder on " + fmtDate(key));
+      cell.appendChild(num);
+
+      var list = sorted(byDate[key] || []);
+      if (list.length) cell.classList.add("has");
+      list.forEach(function (r) {
+        var chip = el("button", "chip", (r.from ? fmtTime(r.from) + " " : "") + r.title);
+        chip.type = "button";
+        chip.dataset.id = r.id;
+        chip.title = r.title + (r.from ? " (" + fmtRange(r) + ")" : "") + (r.text ? "\n" + r.text : "");
+        cell.appendChild(chip);
+      });
+      grid.appendChild(cell);
+    }
+    summary.textContent = monthCount + (monthCount === 1 ? " reminder" : " reminders") + " this month";
+  }
+
+  /* ---------- "Remember too..." cards ---------- */
+  function renderCards() {
+    cards.textContent = "";
+    var todayKey = iso(new Date());
+    var upcoming = sorted(reminders).filter(function (r) { return r.date >= todayKey; }).slice(0, 3);
+
+    if (!upcoming.length) {
+      cards.appendChild(el("p", "empty", "Nothing coming up yet. Add a reminder and it will show up here."));
+      return;
+    }
+    upcoming.forEach(function (r) {
+      var card = el("article", "card");
+      var h = el("h3");
+      h.appendChild(el("span", null, r.title));
+      var del = el("button", "card-del", "×");
+      del.type = "button";
+      del.dataset.id = r.id;
+      del.setAttribute("aria-label", "Delete reminder: " + r.title);
+      h.appendChild(del);
+
+      var body = el("div", "card-body");
+      body.appendChild(el("span", "when", fmtDate(r.date) + (r.from ? " · " + fmtRange(r) : "")));
+      if (r.text) body.appendChild(el("p", null, r.text));
+
+      card.appendChild(h);
+      card.appendChild(body);
+      cards.appendChild(card);
+    });
+  }
+
+  function render() { renderCalendar(); renderCards(); }
+
+  /* ---------- delete ---------- */
+  function remove(id) {
+    var r = reminders.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var info = r.title + "\n" + fmtDate(r.date) + (r.from ? " · " + fmtRange(r) : "") + (r.text ? "\n\n" + r.text : "");
+    if (!window.confirm(info + "\n\nPress OK to delete this reminder.")) return;
+    reminders = reminders.filter(function (x) { return x.id !== id; });
+    save();
+    render();
+  }
+
+  /* ---------- form messages ---------- */
+  function show(text, type) {
+    msg.textContent = text;
+    msg.className = "form-msg " + type;
+    msg.hidden = false;
+  }
+  function fail(text, field) {
+    show(text, "error");
+    field.focus();
+  }
+
+  /* ---------- events ---------- */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = fTitle.value.trim(), text = fText.value.trim(),
+      date = fDate.value, from = fFrom.value, to = fTo.value;
+
+    if (!title) return fail("Please give your reminder a title.", fTitle);
+    if (!date) return fail("Please pick the day for this reminder.", fDate);
+    if (to && !from) return fail("Add a From Time too, or clear the To time.", fFrom);
+    if (from && to && to <= from) return fail("The To time has to be after the From time.", fTo);
+
+    reminders.push({
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      title: title, text: text, date: date, from: from, to: to
+    });
+    save();
+
+    var d = parseISO(date);
+    view = new Date(d.getFullYear(), d.getMonth(), 1);
+    selected = date;
+    form.reset();
+    fDate.value = date;            // keep the day so you can add another one quickly
+    render();
+    show("Reminder set for " + fmtDate(date) + ".", "ok");
+  });
+
+  form.addEventListener("input", function () { msg.hidden = true; });
+
+  fDate.addEventListener("change", function () {
+    selected = fDate.value || null;
+    if (selected) {
+      var d = parseISO(selected);
+      view = new Date(d.getFullYear(), d.getMonth(), 1);
+    }
+    renderCalendar();
+  });
+
+  grid.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (chip) { remove(chip.dataset.id); return; }
+    var cell = e.target.closest(".cell");
+    if (!cell) return;
+    selected = cell.dataset.date;
+    fDate.value = selected;
+    renderCalendar();
+    fTitle.focus();
+  });
+
+  cards.addEventListener("click", function (e) {
+    var btn = e.target.closest(".card-del");
+    if (btn) remove(btn.dataset.id);
+  });
+
+  function goToMonth(delta) {
+    view = new Date(view.getFullYear(), view.getMonth() + delta, 1);
+    renderCalendar();
+  }
+  byId("prevMonth").addEventListener("click", function () { goToMonth(-1); });
+  byId("nextMonth").addEventListener("click", function () { goToMonth(1); });
+  byId("todayBtn").addEventListener("click", function () {
+    var now = new Date();
+    view = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderCalendar();
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
