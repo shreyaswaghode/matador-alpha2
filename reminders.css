@@ -1,4 +1,4 @@
-/* PAGE STYLES */
+/* PAGE STYLES (Reminders page). Header/footer live in shared.css */
 :root{
   --scarlet:#cc1f16; --scarlet-deep:#9e1710; --ink:#000; --paper:#efeeec; --card:#fff;
   --line:#e3e1de; --soft:#f6f5f3; --lime:#e5ff4d; --muted:#6b6763;
@@ -6,10 +6,6 @@
   --head:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Inter","Helvetica Neue",Arial,sans-serif;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--paper:#141312;--card:#1e1c1b;--line:#35322f;--soft:#262322;--text:#f2efec;--muted:#a39d97;}
-}
-:root[data-theme="dark"]{--paper:#141312;--card:#1e1c1b;--line:#35322f;--soft:#262322;--text:#f2efec;--muted:#a39d97;}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{background:var(--paper);color:var(--text);font-family:var(--body);min-height:100vh;display:flex;flex-direction:column}
 
@@ -20,8 +16,13 @@ body{background:var(--paper);color:var(--text);font-family:var(--body);min-heigh
 /* CALENDAR */
 .calendar{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .cal-top{display:flex;align-items:baseline;justify-content:space-between;padding:20px 22px 14px}
-.cal-top h1{font-family:var(--head);font-weight:800;font-size:30px;letter-spacing:-.01em}
+.cal-top h2{font-family:var(--head);font-weight:800;font-size:30px;letter-spacing:-.01em}
 .cal-top span{color:var(--muted);font-size:14px}
+.cal-nav{display:flex;align-items:center;gap:8px}
+.cal-nav span{margin-right:6px}
+.cal-nav button{font-family:var(--head);font-weight:600;font-size:15px;background:var(--scarlet);color:#fff;border:0;border-radius:999px;min-width:36px;height:36px;padding:0 14px;cursor:pointer}
+.cal-nav button:hover{background:var(--scarlet-deep)}
+.cal-nav button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:var(--ink);color:#fff}
 .weekdays span{font-family:var(--head);font-weight:600;font-size:15px;padding:11px 12px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr)}
@@ -29,20 +30,32 @@ body{background:var(--paper);color:var(--text);font-family:var(--body);min-heigh
   display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
 .cell:nth-child(7n){border-right:none}
 .cell:nth-last-child(-n+7){border-bottom:none}
-.cell .d{font-family:var(--head);font-weight:600;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cell .d{border:0;background:none;color:inherit;cursor:pointer;font-family:var(--head);font-weight:600;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
 .cell.out{background:var(--soft)}
 .cell.out .d{color:var(--muted);font-weight:500}
 .cell.today .d{background:var(--scarlet);color:#fff}
+.cell{cursor:pointer}
+.cell:hover{background:var(--soft)}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--scarlet)}
+.cell.has::after{display:none}
 .chip{font-size:12px;font-weight:500;background:rgba(204,31,22,.12);color:var(--scarlet-deep);border-left:3px solid var(--scarlet);
   padding:3px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip{color:#ff9a92;background:rgba(204,31,22,.25)}}
+button.chip{font-family:var(--body);border:0;border-left:3px solid var(--scarlet);width:100%;text-align:left;cursor:pointer}
+button.chip:hover{filter:brightness(.95)}
 
 /* REMEMBER TOO */
 .remember h2{font-family:var(--head);font-weight:800;font-size:24px;margin-bottom:12px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:170px}
-.card h3{background:var(--ink);color:#fff;font-family:var(--head);font-weight:600;font-size:17px;padding:12px 16px}
-.card p{padding:14px 16px;font-size:15px;line-height:1.5;color:var(--text);background:var(--soft);flex:1}
+.card h3{background:var(--ink);color:#fff;font-family:var(--head);font-weight:600;font-size:17px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-del{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 2px}
+.card-del:hover{color:var(--lime)}
+.card-del:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.card-body{padding:14px 16px;font-size:15px;line-height:1.5;color:var(--text);background:var(--soft);flex:1}
+.card-body .when{display:block;font-weight:600;margin-bottom:6px}
+.card-body p{overflow-wrap:anywhere}
+.cards .empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}
 
 /* ADD A REMINDER */
 .add-reminder{border-radius:18px;overflow:hidden;position:sticky;top:16px;box-shadow:0 14px 34px rgba(158,23,16,.25)}
@@ -60,6 +73,11 @@ input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--lime)
 .set-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 rgba(0,0,0,.28)}
 .set-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .set-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,textarea{color-scheme:light}
+.form-msg{border-radius:8px;padding:10px 12px;font-size:14px;font-weight:500;line-height:1.4}
+.form-msg.error{background:#fff;color:#9e1710}
+.form-msg.ok{background:var(--lime);color:#000}
+.form-msg[hidden]{display:none}
 
 @media (max-width:1020px){
   .layout{grid-template-columns:1fr}
@@ -69,6 +87,7 @@ input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--lime)
   .layout{padding:14px}
   .cards{grid-template-columns:1fr}
   .cell{min-height:58px;padding:4px}
-  .chip{display:none}
+  button.chip{display:none}
+  .cell.has::after{display:block;content:"";width:6px;height:6px;border-radius:50%;background:var(--scarlet);margin:2px 0 0 10px}
   .weekdays span{padding:9px 4px;font-size:12px;text-align:center}
 }
