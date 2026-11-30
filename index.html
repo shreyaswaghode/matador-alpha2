@@ -3,25 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MATADOR</title>
-    <link rel="stylesheet" href="index.css">
+    <title>MATADOR | Home</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="shared.css">
 </head>
 <body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <h1 class="logo"><a href="index.html">MATADOR</a></h1>
+            <ul class="nav-links">
+                <li><a href="index.html" aria-current="page">Home</a></li>
+                <li><a href="reminders.html">Reminders</a></li>
+                <li><a href="planner.html">Planner</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="contacts.html">Contacts</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <nav class="navbar">
-        <h1 class="logo"><a href="#">MATADOR</a></h1>
+    <main class="home-dashboard">
+        <header class="dashboard-intro">
+            <p>MATADOR STUDENT DASHBOARD</p>
+            <h1>Your campus, at a glance</h1>
+        </header>
 
-        <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="reminders.html">Reminders</a></li>
-            <li><a href="planner.html">Planner</a></li>
-            <li><a href="events.html">Events</a></li>
-            <li><a href="contacts.html">Contacts</a></li>
-        </ul>
-    </nav>
+        <div class="dashboard-grid">
+            <section class="dashboard-card" aria-labelledby="emails-heading">
+                <h2 id="emails-heading">Emails</h2>
+                <article class="dashboard-item email-item">
+                    <img src="images/ttu.png" alt="" class="email-avatar">
+                    <div><h3>Texas Tech University</h3><time datetime="20:51">8:51 PM</time>
+                        <p>Hello Red Raiders, We wanted to share a few important updates regarding upcomin...</p></div>
+                </article>
+                <article class="dashboard-item email-item">
+                    <span class="email-avatar initials">SW</span>
+                    <div><h3>Sean Wingler</h3><time datetime="17:53">5:53 PM</time>
+                        <p>Hi everyone, Just a quick reminder that your next assignment is due this Friday...</p></div>
+                </article>
+                <article class="dashboard-item email-item">
+                    <span class="email-avatar initials">C</span>
+                    <div><h3>Calculus I</h3><time datetime="12:19">12:19 PM</time>
+                        <p>Assignment Graded: Homework 1.4</p></div>
+                </article>
+                <article class="dashboard-item email-item">
+                    <span class="email-avatar initials">JF</span>
+                    <div><h3>John Flores</h3><time datetime="09:02">9:02 AM</time>
+                        <p>Good Morning Class, I'll be holding additional office hours this week for anyo...</p></div>
+                </article>
+            </section>
 
-    <footer>
-        <p>© 2026 MATADOR</p>
-    </footer>
+            <section class="dashboard-card" aria-labelledby="todo-heading">
+                <h2 id="todo-heading">To-Do</h2>
+                <article class="dashboard-item task-item">
+                    <div><h3>Finish math homework</h3><span class="task-tag">Homework</span></div>
+                    <time datetime="17:53">5:53 PM</time>
+                </article>
+                <article class="dashboard-item task-item">
+                    <div><h3>Take 2.5 Quiz</h3><span class="task-tag">Quiz</span></div>
+                    <time datetime="12:19">12:19 PM</time>
+                </article>
+                <article class="dashboard-item task-item">
+                    <div><h3>Study for Chemistry Exam</h3><span class="task-tag">Exam</span></div>
+                    <time datetime="09:02">9:02 AM</time>
+                </article>
+            </section>
+
+            <section class="dashboard-card events-card" aria-labelledby="events-heading">
+                <div class="card-heading">
+                    <h2 id="events-heading">Upcoming Events</h2>
+                    <img src="images/runningman.png" alt="" class="events-illustration">
+                </div>
+                <ul class="event-list">
+                    <li>Run For Charity</li>
+                    <li>Job Fair</li>
+                    <li>Art Contest</li>
+                    <li>Paintball</li>
+                    <li>SUB Study Night</li>
+                </ul>
+                <img class="campus-map" src="images/campusmap.jpg" alt="Map showing upcoming event locations">
+            </section>
+
+            <section class="dashboard-card schedule-card" aria-labelledby="schedule-heading">
+                <h2 id="schedule-heading">Weekly Schedule</h2>
+                <p class="schedule-month">November 2024</p>
+                <div class="week-grid" aria-label="Week of November 17 to 23">
+                    <div><span>Sun</span><time datetime="2024-11-17">17</time></div>
+                    <div><span>Mon</span><time datetime="2024-11-18">18</time></div>
+                    <div><span>Tue</span><time datetime="2024-11-19">19</time></div>
+                    <div><span>Wed</span><time datetime="2024-11-20">20</time></div>
+                    <div><span>Thu</span><time datetime="2024-11-21">21</time></div>
+                    <div><span>Fri</span><time datetime="2024-11-22">22</time></div>
+                    <div><span>Sat</span><time datetime="2024-11-23">23</time></div>
+                </div>
+                <article class="schedule-event"><span></span><p>Group Project Meeting</p></article>
+                <article class="schedule-event"><span></span><p>Appointment with Advisor</p></article>
+            </section>
+        </div>
+    </main>
+
+    <footer><p>© 2026 MATADOR</p></footer>
 </body>
 </html>
