@@ -9,6 +9,50 @@
     <link rel="stylesheet" href="shared.css">
 </head>
 <body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <h1 class="logo">
+                <a href="index.html">MATADOR</a>
+            </h1>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="reminders.html">Reminders</a></li>
+                <li><a href="planner.html">Planner</a></li>
+                <li><a href="events.html" aria-current="page">Events</a></li>
+                <li><a href="contacts.html">Contacts</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-layout">
+
+        <section class="add-event-panel" aria-labelledby="add-event-heading">
+            <h2 id="add-event-heading">Add an Event</h2>
+            <form class="event-form">
+                <label for="event-title">Event name</label>
+                <input id="event-title" name="event-title" type="text" required>
+
+                <label for="event-date">Date and time</label>
+                <input id="event-date" name="event-date" type="datetime-local" required>
+
+                <label for="event-location">Campus venue</label>
+                <select id="event-location" name="event-location" required>
+                    <option value="" selected disabled>Choose a venue</option>
+                    <option value="University Recreation">University Recreation</option>
+                    <option value="Memorial Circle">Memorial Circle</option>
+                    <option value="Mackenzie-Merket Alumni Center">Mackenzie-Merket Alumni Center</option>
+                    <option value="North Plaza">North Plaza</option>
+                    <option value="Student Union Building">Student Union Building</option>
+                    <option value="Library">Library</option>
+                    <option value="Engineering Key">Engineering Key</option>
+                </select>
+
+                <button type="submit">Submit event</button>
+                <p class="form-note">Events are saved in this browser when storage is available.</p>
+                <p id="event-form-status" class="form-note" role="status" aria-live="polite"></p>
+            </form>
+        </section>
 
     <!-- NAVIGATION BAR -->
     <nav class="navbar" aria-label="Main navigation">
@@ -31,56 +75,55 @@
     <div class="main-layout">
 
         <!-- UPCOMING EVENTS -->
-        <section class="events-panel">
+        <section class="events-panel" aria-labelledby="events-heading">
+            <h2 id="events-heading">Upcoming Events</h2>
 
-            <h2>Upcoming Events</h2>
-
-            <div class="event-card">
+            <article class="event-card">
                 <h3>45th Annual Red Raider Road Race</h3>
-                <p>Sat, Oct 10  8:00 AM</p>
-                <p>University Recreation</p>
-            </div>
+                <time datetime="2026-10-10T08:00:00">Sat, Oct 10  8:00 AM</time>
+                <address>University Recreation</address>
+            </article>
 
-            <div class="event-card">
+            <article class="event-card">
                 <h3>Food truck Festival</h3>
-                <p>Wed, Oct 14  10:30 AM</p>
-                <p>Mamorial Circle</p>
-            </div>
+                <time datetime="2026-10-14T10:30:00">Wed, Oct 14  10:30 AM</time>
+                <address>Memorial Circle</address>
+            </article>
 
-            <div class="event-card">
+            <article class="event-card">
                 <h3>Hire Red Raider Job Fair</h3>
-                <p>Wed, Oct 14  11:00 AM</p>
-                <p>Mckenize -Merket Alumni CenterCenter</p>
-            </div>
+                <time datetime="2026-10-14T11:00:00">Wed, Oct 14  11:00 AM</time>
+                <address>Mackenzie-Merket Alumni Center</address>
+            </article>
 
-            <div class="event-card">
+            <article class="event-card">
                 <h3>Rowdy Raider Rally</h3>
-                <p>Fri, Oct 16  11:30 AM</p>
-                <p>North Plaza</p>
-            </div>
+                <time datetime="2026-10-16T11:30:00">Fri, Oct 16  11:30 AM</time>
+                <address>North Plaza</address>
+            </article>
 
-            <div class="event-card">
+            <article class="event-card">
                 <h3>Parade, Pep Rally, Bonfire</h3>
-                <p>Fri, Oct 16  6:00 PM</p>
-                <p></p>
-            </div>
+                <time datetime="2026-10-16T18:00:00">Fri, Oct 16  6:00 PM</time>
+            </article>
+
+            <div id="user-events" aria-live="polite" aria-relevant="additions"></div>
 
         </section>
 
-        <!-- CAMPUS MAP -->
-        <section class="map-panel">
-
-            <img src="images/ttumap.png"
-                 alt="Campus Map">
-
+        <section class="map-panel" aria-label="Campus map">
+            <figure>
+                <img src="images/ttumap.png" alt="Campus map with upcoming event locations marked by stars">
+                <div id="map-markers" class="map-markers" aria-label="Event locations on the map"></div>
+                <figcaption>Star markers show approximate event locations.</figcaption>
+            </figure>
         </section>
+    </main>
 
-    </div>
-
-    <!-- FOOTER -->
     <footer>
         <p>© 2026 MATADOR</p>
     </footer>
 
+    <script src="events.js" defer></script>
 </body>
 </html>
