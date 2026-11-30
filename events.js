@@ -12,6 +12,7 @@ const form = document.querySelector(".event-form");
 const eventList = document.querySelector("#user-events");
 const statusMessage = document.querySelector("#event-form-status");
 const mapMarkers = document.querySelector("#map-markers");
+const emptyState = document.querySelector("#events-empty");
 
 let savedEvents = [];
 let canPersistEvents = true;
@@ -100,6 +101,10 @@ function renderMapMarkers() {
     });
 }
 
+function updateEmptyState() {
+    emptyState.hidden = document.querySelectorAll(".events-panel .event-card").length > 0;
+}
+
 function removePassedEvents() {
     document.querySelectorAll(".events-panel .event-card").forEach(card => {
         const time = card.querySelector("time");
@@ -122,6 +127,7 @@ function removePassedEvents() {
         }
     }
 
+    updateEmptyState();
     renderMapMarkers();
 }
 
@@ -178,6 +184,7 @@ form.addEventListener("submit", event => {
     }
 
     eventList.append(createEventCard(newEvent));
+    updateEmptyState();
     renderMapMarkers();
     form.reset();
 });

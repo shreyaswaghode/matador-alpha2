@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="global.css">
 <link rel="stylesheet" href="reminders.css">
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <!-- NAVIGATION BAR -->
@@ -87,19 +86,61 @@
     fTitle = byId("rTitle"), fText = byId("rText"), fDate = byId("rDate"),
     fFrom = byId("rFrom"), fTo = byId("rTo");
 
+  var storageWarning = "";
   var reminders = load();
   var view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   var selected = null;
 
   /* ---------- storage ---------- */
+  function validDateKey(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var date = parseISO(value);
+    return !Number.isNaN(date.valueOf()) && iso(date) === value;
+  }
+  function normalizeReminder(value) {
+    if (!value || typeof value !== "object"
+      || typeof value.title !== "string" || !value.title.trim()
+      || !validDateKey(value.date)
+      || (value.text != null && typeof value.text !== "string")
+      || (value.from != null && typeof value.from !== "string")
+      || (value.to != null && typeof value.to !== "string")
+      || (value.from && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.from))
+      || (value.to && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.to))
+      || (value.to && (!value.from || value.to <= value.from))) return null;
+    return {
+      id: typeof value.id === "string" && value.id ? value.id : String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      title: value.title.trim().slice(0, 60),
+      text: typeof value.text === "string" ? value.text.slice(0, 500) : "",
+      date: value.date,
+      from: value.from || "",
+      to: value.to || ""
+    };
+  }
   function load() {
     try {
-      var data = JSON.parse(localStorage.getItem(KEY));
-      return Array.isArray(data) ? data : [];
-    } catch (e) { return []; }
+      var stored = localStorage.getItem(KEY);
+      if (stored === null) return [];
+      var data = JSON.parse(stored);
+      if (!Array.isArray(data)) throw new Error("Saved reminder data is not a list.");
+      var normalized = data.map(normalizeReminder);
+      if (normalized.some(function (item) { return item === null; })) {
+        storageWarning = "Some saved reminders were invalid and have been skipped.";
+      }
+      return normalized.filter(Boolean);
+    } catch (error) {
+      storageWarning = "Saved reminders could not be loaded. Changes may not persist in this browser.";
+      console.error("Could not load saved reminders:", error);
+      return [];
+    }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(reminders)); } catch (e) { /* storage unavailable */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(reminders));
+      return true;
+    } catch (error) {
+      console.error("Could not save reminders:", error);
+      return false;
+    }
   }
 
   /* ---------- helpers ---------- */
@@ -212,8 +253,9 @@
     var info = r.title + "\n" + fmtDate(r.date) + (r.from ? " · " + fmtRange(r) : "") + (r.text ? "\n\n" + r.text : "");
     if (!window.confirm(info + "\n\nPress OK to delete this reminder.")) return;
     reminders = reminders.filter(function (x) { return x.id !== id; });
-    save();
+    var saved = save();
     render();
+    if (!saved) show("Reminder deleted, but the change could not be saved in this browser.", "error");
   }
 
   /* ---------- form messages ---------- */
@@ -242,7 +284,7 @@
       id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
       title: title, text: text, date: date, from: from, to: to
     });
-    save();
+    var saved = save();
 
     var d = parseISO(date);
     view = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -250,7 +292,7 @@
     form.reset();
     fDate.value = date;            // keep the day so you can add another one quickly
     render();
-    show("Reminder set for " + fmtDate(date) + ".", "ok");
+    show(saved ? "Reminder set for " + fmtDate(date) + "." : "Reminder set for this page only; it could not be saved in this browser.", saved ? "ok" : "error");
   });
 
   form.addEventListener("input", function () { msg.hidden = true; });
@@ -293,6 +335,7 @@
   });
 
   render();
+  if (storageWarning) show(storageWarning, "error");
 })();
 </script>
 

@@ -69,5 +69,8 @@ form.addEventListener('submit', (event) => {
 const menuButton = document.getElementById('menuButton');
 const contactList = document.getElementById('contactList');
 menuButton.addEventListener('click', () => {
-  contactList.hidden = !contactList.hidden;
+  const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+  contactList.hidden = isExpanded;
+  menuButton.setAttribute('aria-expanded', String(!isExpanded));
+  menuButton.setAttribute('aria-label', isExpanded ? 'Open contacts menu' : 'Close contacts menu');
 });

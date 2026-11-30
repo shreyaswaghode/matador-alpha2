@@ -86,16 +86,8 @@
 
             <section class="dashboard-card schedule-card" aria-labelledby="schedule-heading">
                 <h2 id="schedule-heading">Weekly Schedule</h2>
-                <p class="schedule-month">November 2024</p>
-                <div class="week-grid" aria-label="Week of November 17 to 23">
-                    <div><span>Sun</span><time datetime="2024-11-17">17</time></div>
-                    <div><span>Mon</span><time datetime="2024-11-18">18</time></div>
-                    <div><span>Tue</span><time datetime="2024-11-19">19</time></div>
-                    <div><span>Wed</span><time datetime="2024-11-20">20</time></div>
-                    <div><span>Thu</span><time datetime="2024-11-21">21</time></div>
-                    <div><span>Fri</span><time datetime="2024-11-22">22</time></div>
-                    <div><span>Sat</span><time datetime="2024-11-23">23</time></div>
-                </div>
+                <p class="schedule-month" id="scheduleMonth"></p>
+                <div class="week-grid" id="weekGrid" aria-label="Current week"></div>
                 <article class="schedule-event"><span></span><p>Group Project Meeting</p></article>
                 <article class="schedule-event"><span></span><p>Appointment with Advisor</p></article>
             </section>
@@ -103,5 +95,31 @@
     </main>
 
     <footer><p>© 2026 MATADOR</p></footer>
+    <script>
+        (function () {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+            const dates = Array.from({ length: 7 }, (_, index) => {
+                const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+                return date;
+            });
+            const formatter = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+            const months = dates.map(date => formatter.format(date));
+            const uniqueMonths = Array.from(new Set(months));
+            document.getElementById("scheduleMonth").textContent = uniqueMonths.join(" – ");
+
+            const grid = document.getElementById("weekGrid");
+            dates.forEach(date => {
+                const day = document.createElement("div");
+                const weekday = document.createElement("span");
+                weekday.textContent = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+                const time = document.createElement("time");
+                time.dateTime = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+                time.textContent = String(date.getDate());
+                day.append(weekday, time);
+                grid.append(day);
+            });
+        })();
+    </script>
 </body>
 </html>
