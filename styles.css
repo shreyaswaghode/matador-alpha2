@@ -1,376 +1,98 @@
-/* RESET */
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+/* PAGE STYLES (Reminders page). Header/footer live in shared.css */
+:root{
+  --scarlet:#cc1f16; --scarlet-deep:#9e1710; --ink:#000; --paper:#efeeec; --card:#fff;
+  --line:#e3e1de; --soft:#f6f5f3; --lime:#e5ff4d; --muted:#6b6763;
+  --text:#161412;
+  --head:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Inter","Helvetica Neue",Arial,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-
-/* BODY */
-
-body{
-    font-family:Arial, sans-serif;
-    background:white;
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#141312;--card:#1e1c1b;--line:#35322f;--soft:#262322;--text:#f2efec;--muted:#a39d97;}
 }
+:root[data-theme="dark"]{--paper:#141312;--card:#1e1c1b;--line:#35322f;--soft:#262322;--text:#f2efec;--muted:#a39d97;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--paper);color:var(--text);font-family:var(--body);min-height:100vh;display:flex;flex-direction:column}
 
-/* NAVBAR */
+/* LAYOUT */
+.layout{flex:1;width:100%;max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.left{display:flex;flex-direction:column;gap:24px;min-width:0}
 
-.navbar{
-    background:black;
-    height:80px;
+/* CALENDAR */
+.calendar{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.cal-top{display:flex;align-items:baseline;justify-content:space-between;padding:20px 22px 14px}
+.cal-top h2{font-family:var(--head);font-weight:800;font-size:30px;letter-spacing:-.01em}
+.cal-top span{color:var(--muted);font-size:14px}
+.cal-nav{display:flex;align-items:center;gap:8px}
+.cal-nav span{margin-right:6px}
+.cal-nav button{font-family:var(--head);font-weight:600;font-size:15px;background:var(--scarlet);color:#fff;border:0;border-radius:999px;min-width:36px;height:36px;padding:0 14px;cursor:pointer}
+.cal-nav button:hover{background:var(--scarlet-deep)}
+.cal-nav button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:var(--ink);color:#fff}
+.weekdays span{font-family:var(--head);font-weight:600;font-size:15px;padding:11px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cell{min-height:88px;padding:8px 8px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
+.cell:nth-child(7n){border-right:none}
+.cell:nth-last-child(-n+7){border-bottom:none}
+.cell .d{border:0;background:none;color:inherit;cursor:pointer;font-family:var(--head);font-weight:600;font-size:14px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cell.out{background:var(--soft)}
+.cell.out .d{color:var(--muted);font-weight:500}
+.cell.today .d{background:var(--scarlet);color:#fff}
+.cell{cursor:pointer}
+.cell:hover{background:var(--soft)}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--scarlet)}
+.cell.has::after{display:none}
+.chip{font-size:12px;font-weight:500;background:rgba(204,31,22,.12);color:var(--scarlet-deep);border-left:3px solid var(--scarlet);
+  padding:3px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip{color:#ff9a92;background:rgba(204,31,22,.25)}}
+button.chip{font-family:var(--body);border:0;border-left:3px solid var(--scarlet);width:100%;text-align:left;cursor:pointer}
+button.chip:hover{filter:brightness(.95)}
 
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
+/* REMEMBER TOO */
+.remember h2{font-family:var(--head);font-weight:800;font-size:24px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:170px}
+.card h3{background:var(--ink);color:#fff;font-family:var(--head);font-weight:600;font-size:17px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-del{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 2px}
+.card-del:hover{color:var(--lime)}
+.card-del:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.card-body{padding:14px 16px;font-size:15px;line-height:1.5;color:var(--text);background:var(--soft);flex:1}
+.card-body .when{display:block;font-weight:600;margin-bottom:6px}
+.card-body p{overflow-wrap:anywhere}
+.cards .empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}
 
-    padding:0 50px;
+/* ADD A REMINDER */
+.add-reminder{border-radius:18px;overflow:hidden;position:sticky;top:16px;box-shadow:0 14px 34px rgba(158,23,16,.25)}
+.add-reminder h2{background:var(--ink);color:#fff;font-family:var(--head);font-weight:800;font-size:30px;padding:20px 28px;letter-spacing:-.01em}
+.panel{background:linear-gradient(180deg,var(--scarlet) 0%,var(--scarlet-deep) 100%);padding:24px 28px 30px;display:flex;flex-direction:column;gap:18px;color:#fff}
+.field{display:flex;flex-direction:column;gap:7px}
+.field>span,.time-row label{font-family:var(--head);font-weight:600;font-size:15px}
+input,textarea{font-family:var(--body);font-size:16px;color:#161412;background:#fff;border:2px solid transparent;border-radius:10px;padding:12px 14px;width:100%}
+textarea{height:150px;resize:vertical;line-height:1.45}
+input::placeholder,textarea::placeholder{color:#7a746f}
+input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(229,255,77,.35)}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.set-btn{margin-top:6px;background:var(--lime);color:#000;border:none;border-radius:12px;font-family:var(--head);font-weight:800;font-size:20px;
+  padding:16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .12s,box-shadow .12s}
+.set-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.set-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.set-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,textarea{color-scheme:light}
+.form-msg{border-radius:8px;padding:10px 12px;font-size:14px;font-weight:500;line-height:1.4}
+.form-msg.error{background:#fff;color:#9e1710}
+.form-msg.ok{background:var(--lime);color:#000}
+.form-msg[hidden]{display:none}
+
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .add-reminder{position:static;order:-1}
 }
-
-/* LOGO */
-
-.logo a{
-    color:red;
-    text-decoration:none;
-    font-size:36px;
-    font-weight:bold;
-}
-
-/* NAVIGATION LINKS */
-
-.nav-links{
-    list-style:none;
-    display:flex;
-
-    width:65%;
-
-    justify-content:space-evenly;
-}
-
-.nav-links a{
-    text-decoration:none;
-
-    background:red;
-    color:black;
-
-    padding:10px 20px;
-
-    border-radius:25px;
-
-    font-weight:bold;
-}
-
-.nav-links a:hover{
-    background:rgb(255,80,80);
-}
-
-/* MAIN SECTION */
-
-.main-layout{
-    display:flex;
-    height:calc(100vh - 120px);
-}
-
-/* EVENTS COLUMN */
-
-.events-panel{
-    width:30%;
-
-    background:#f0f0f0;
-
-    padding:20px;
-
-    overflow-y:auto;
-}
-
-.events-panel h2{
-    color:red;
-    margin-bottom:20px;
-}
-
-/* EVENT CARDS */
-
-.event-card{
-    background:white;
-
-    border-left:5px solid red;
-
-    padding:15px;
-
-    margin-bottom:15px;
-
-    border-radius:5px;
-}
-
-.event-card h3{
-    margin-bottom:5px;
-}
-
-/* MAP SECTION */
-
-.map-panel{
-    width:70%;
-}
-
-.map-panel img{
-    width:100%;
-    height:100%;
-
-    object-fit:cover;
-}
-
-/* FOOTER */
-
-footer{
-    background:black;
-
-    color:white;
-
-    height:40px;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
-
-/* CONTACTS PAGE */
-
-.page-contacts {
-  margin: 0;
-  font-family: "Inter", Helvetica, Arial, sans-serif;
-  color: #000000;
-  background: #ffffff;
-}
-
-.page-contacts * {
-  box-sizing: border-box;
-}
-
-/* Hides the "Message" label visually but keeps it for screen readers */
-.page-contacts .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-/* ---------- Layout: contact list on the left, compose on the right ---------- */
-.page-contacts .contacts-layout {
-  display: grid;
-  grid-template-columns: minmax(300px, 370px) 1fr;
-  gap: 32px;
-  padding: 22px;
-}
-
-/* Hamburger icon + "Contacts" heading */
-.page-contacts .contacts-header {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-height: 111px;
-}
-
-.page-contacts .menu-button {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 73px;
-  height: 50px;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.page-contacts .menu-button span {
-  display: block;
-  height: 5px;
-  background: #000000;
-}
-
-.page-contacts .menu-button:focus-visible {
-  outline: 3px solid #ff0000;
-  outline-offset: 4px;
-}
-
-/* Headings: "Contacts" is 48px and "Compose" is 64px in Figma */
-.page-contacts .contacts-section h1,
-.page-contacts .compose-section h2 {
-  margin: 0;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.page-contacts .contacts-section h1 {
-  font-size: 48px;
-}
-
-.page-contacts .compose-section h2 {
-  display: flex;
-  align-items: center;
-  min-height: 111px;
-  font-size: 64px;
-}
-
-/* ---------- Contact list ---------- */
-.page-contacts .contact-list {
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 0;
-}
-
-.page-contacts .contact {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 0;
-}
-
-.page-contacts .contact:first-child {
-  padding-top: 0;
-}
-
-/* Divider line between contacts */
-.page-contacts .contact + .contact {
-  border-top: 1px solid #000000;
-}
-
-.page-contacts .avatar {
-  flex-shrink: 0;
-  width: 128px;
-  height: 128px;
-}
-
-.page-contacts .contact-name {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.page-contacts .contact-email {
-  color: #000000;
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.page-contacts .contact-email:hover,
-.page-contacts .contact-email:focus-visible {
-  text-decoration: underline;
-}
-
-/* ---------- Compose box ---------- */
-.page-contacts .compose-box {
-  position: relative;
-  margin-top: 32px;
-}
-
-.page-contacts .compose-box textarea {
-  display: block;
-  width: 100%;
-  min-height: 757px;
-  padding: 24px 24px 170px;
-  background: #f5f5f5;
-  border: 4px solid #000000;
-  border-radius: 15px;
-  font: inherit;
-  font-size: 18px;
-  resize: vertical;
-}
-
-.page-contacts .compose-box textarea:focus-visible {
-  outline: 3px solid #ff0000;
-  outline-offset: 2px;
-}
-
-/* Round send button in the bottom-right corner */
-.page-contacts .send-button {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  display: grid;
-  place-items: center;
-  width: 127px;
-  height: 127px;
-  border: 4px solid #000000;
-  border-radius: 50%;
-  background: #f5f5f5;
-  color: #000000;
-  cursor: pointer;
-}
-
-.page-contacts .send-button svg {
-  width: 64px;
-  height: 64px;
-}
-
-.page-contacts .send-button:hover {
-  background: #e2e2e2;
-}
-
-.page-contacts .send-button:focus-visible {
-  outline: 3px solid #ff0000;
-  outline-offset: 3px;
-}
-
-/* ---------- Phones and small screens ---------- */
-@media (max-width: 800px) {
-  .page-contacts .contacts-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 16px;
-  }
-
-  .page-contacts .contacts-header,
-  .page-contacts .compose-section h2 {
-    min-height: 0;
-  }
-
-  .page-contacts .menu-button {
-    width: 44px;
-    height: 32px;
-  }
-
-  .page-contacts .menu-button span {
-    height: 4px;
-  }
-
-  .page-contacts .contacts-section h1 {
-    font-size: 36px;
-  }
-
-  .page-contacts .compose-section h2 {
-    font-size: 40px;
-  }
-
-  .page-contacts .avatar {
-    width: 72px;
-    height: 72px;
-  }
-
-  .page-contacts .contact-list,
-  .page-contacts .compose-box {
-    margin-top: 16px;
-  }
-
-  .page-contacts .compose-box textarea {
-    min-height: 320px;
-    padding-bottom: 110px;
-  }
-
-  .page-contacts .send-button {
-    right: 16px;
-    bottom: 16px;
-    width: 76px;
-    height: 76px;
-    border-width: 3px;
-  }
-
-  .page-contacts .send-button svg {
-    width: 38px;
-    height: 38px;
-  }
+@media (max-width:680px){
+  .layout{padding:14px}
+  .cards{grid-template-columns:1fr}
+  .cell{min-height:58px;padding:4px}
+  button.chip{display:none}
+  .cell.has::after{display:block;content:"";width:6px;height:6px;border-radius:50%;background:var(--scarlet);margin:2px 0 0 10px}
+  .weekdays span{padding:9px 4px;font-size:12px;text-align:center}
 }
