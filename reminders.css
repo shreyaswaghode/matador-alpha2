@@ -1,4 +1,6 @@
 /* PAGE STYLES (Reminders page). Header/footer live in shared.css */
+/* global.css only resets box-sizing, so clear default margins here */
+*{margin:0}
 :root{
   --scarlet:#cc1f16; --scarlet-deep:#9e1710; --ink:#000; --paper:#efeeec; --card:#fff;
   --line:#e3e1de; --soft:#f6f5f3; --lime:#e5ff4d; --muted:#6b6763;
